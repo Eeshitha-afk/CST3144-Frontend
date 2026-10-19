@@ -49,6 +49,10 @@ h1, .price {
     min-height: 48px;
 }
 
+.rating {
+    color: #7b5a00;
+}
+
 /* Buttons */
 button {
     padding: 10px 16px;
