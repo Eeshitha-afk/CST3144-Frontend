@@ -26,20 +26,27 @@ let webstore = new Vue({ // The Vue instance
     },
     methods: {
         addToCart: function(lesson) {
-            if (lesson.spaces > 0) {
+            if (this.canAddToCart(lesson)) {
                 this.cart.push(lesson.id);
-                lesson.spaces--;
             }
+        },
+        canAddToCart: function(lesson) {
+            return lesson.spaces > this.cartCount(lesson.id);
+        },
+        cartCount: function(id) {
+            let count = 0;
+            for (let i = 0; i < this.cart.length; i++) {
+                if (this.cart[i] === id) {
+                    count++;
+                }
+            }
+            return count;
         },
         toggleCart: function() {
             this.showLessons = !this.showLessons;
         },
         removeFromCart: function(index) {
-            let lesson = this.lessons.find(lesson => lesson.id === this.cart[index]);
-            if (lesson) {
-                this.cart.splice(index, 1);
-                lesson.spaces++;
-            }
+            this.cart.splice(index, 1);
         },
         submitForm: function() {
             if (this.canCheckout) {
@@ -54,6 +61,16 @@ let webstore = new Vue({ // The Vue instance
         },
         cartLessons: function() {
             return this.cart.map(id => this.lessons.find(lesson => lesson.id === id));
+        },
+        sortedLessons: function() {
+            // Compare lesson prices, from lowest to highest
+            function compare(a, b) {
+                if (a.price > b.price) return 1;
+                if (a.price < b.price) return -1;
+                return 0;
+            }
+            // Sort a copy so the original lesson list keeps its order
+            return this.lessons.slice().sort(compare);
         },
         canCheckout: function() {
             return this.cartItemCount > 0 &&

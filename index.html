@@ -25,20 +25,23 @@
                     <p class="intro">Find your next skill and book a space to get started.</p>
                     <div class="lesson-grid">
                         <!-- Display each lesson from the list -->
-                        <div class="lesson-card" v-for="lesson in lessons" v-bind:key="lesson.id">
+                        <div class="lesson-card" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
                             <h2>
                                 <span v-bind:class="lesson.icon" aria-hidden="true"></span>
                                 <span v-text="lesson.subject"></span>
                             </h2>
                             <p class="lesson-location">Location: {{ lesson.location }}</p>
                             <p class="price">Price: AED {{ lesson.price }}</p>
-                            <p>Available Spaces: {{ lesson.spaces }}</p>
-                            <button v-on:click="addToCart(lesson)" v-bind:disabled="lesson.spaces === 0">
+                            <p>Available Spaces: {{ lesson.spaces - cartCount(lesson.id) }}</p>
+                            <button v-on:click="addToCart(lesson)" v-if="canAddToCart(lesson)">
+                                Add to Cart
+                            </button>
+                            <button disabled="disabled" v-else>
                                 Add to Cart
                             </button>
                             <!-- Show a different message for each availability level -->
-                            <p v-if="lesson.spaces === 0">All booked!</p>
-                            <p v-else-if="lesson.spaces < 5">Only {{ lesson.spaces }} left!</p>
+                            <p v-if="lesson.spaces === cartCount(lesson.id)">All booked!</p>
+                            <p v-else-if="lesson.spaces - cartCount(lesson.id) < 5">Only {{ lesson.spaces - cartCount(lesson.id) }} left!</p>
                             <p v-else>Book now!</p>
                             <!-- Filled and empty stars add up to five -->
                             <p class="rating">
