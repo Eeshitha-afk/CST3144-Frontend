@@ -3,6 +3,7 @@ let webstore = new Vue({ // The Vue instance
     data: {
         showLessons: true,
         lessons: lessons,
+        searchText: '',
         cart: [], // Store one lesson ID for each space added to the cart
         order: {
             firstName: '',
@@ -71,6 +72,13 @@ let webstore = new Vue({ // The Vue instance
             }
             // Sort a copy so the original lesson list keeps its order
             return this.lessons.slice().sort(compare);
+        },
+        filteredLessons: function() {
+            let search = this.searchText.trim().toLowerCase();
+            return this.sortedLessons.filter(lesson => {
+                let subject = lesson.subject.trim().toLowerCase();
+                return subject.includes(search); // Look for partial match
+            });
         },
         canCheckout: function() {
             return this.cartItemCount > 0 &&

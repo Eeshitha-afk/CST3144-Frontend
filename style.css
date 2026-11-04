@@ -79,7 +79,7 @@ button:disabled {
     margin-top: 16px;
 }
 
-.checkout-input {
+.checkout-input, .search-input {
     box-sizing: border-box;
     display: block;
     width: 100%;

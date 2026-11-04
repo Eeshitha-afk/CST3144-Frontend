@@ -23,9 +23,15 @@
                 <div v-if="showLessons">
                     <h2>Explore lessons</h2>
                     <p class="intro">Find your next skill and book a space to get started.</p>
+                    <p>
+                        <label for="lesson-search">Search lessons:</label>
+                        <input class="search-input" id="lesson-search" type="search" v-model="searchText"
+                            placeholder="Search by subject">
+                    </p>
+                    <p v-if="filteredLessons.length === 0">No lessons found.</p>
                     <div class="lesson-grid">
                         <!-- Display each lesson from the list -->
-                        <div class="lesson-card" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
+                        <div class="lesson-card" v-for="lesson in filteredLessons" v-bind:key="lesson.id">
                             <h2>
                                 <span v-bind:class="lesson.icon" aria-hidden="true"></span>
                                 <span v-text="lesson.subject"></span>
@@ -61,9 +67,21 @@
                         <p v-if="cartItemCount === 0">Your cart is empty.</p>
                         <!-- Each entry represents one booked space -->
                         <div class="cart-item" v-for="(lesson, index) in cartLessons" v-bind:key="index">
-                            <h3 v-text="lesson.subject"></h3>
+                            <h3>
+                                <span v-bind:class="lesson.icon" aria-hidden="true"></span>
+                                <span v-text="lesson.subject"></span>
+                            </h3>
                             <p>Location: {{ lesson.location }}</p>
-                            <p>Price: AED {{ lesson.price }}</p>
+                            <p class="price">Price: AED {{ lesson.price }}</p>
+                            <p>Available Spaces: {{ lesson.spaces - cartCount(lesson.id) }}</p>
+                            <p class="rating">
+                                Rating:
+                                <!-- filled star from font awesome -->
+                                <span v-for="n in lesson.rating"> <i class="fas fa-star" aria-hidden="true"></i> </span>
+                                <!-- empty star from font awesome outline -->
+                                <span v-for="n in 5 - lesson.rating"> <i class="far fa-star" aria-hidden="true"></i> </span>
+                                ({{ lesson.rating }}/5)
+                            </p>
                             <button class="secondary" v-on:click="removeFromCart(index)">Remove</button>
                         </div>
                     </section>
