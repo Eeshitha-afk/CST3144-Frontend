@@ -103,7 +103,13 @@ let webstore = new Vue({ // The Vue instance
             let search = this.searchText.trim().toLowerCase();
             return this.sortedLessons.filter(lesson => {
                 let subject = lesson.subject.trim().toLowerCase();
-                return subject.includes(search); // Look for partial match
+                let location = lesson.location.trim().toLowerCase();
+
+                // Turn numbers into text so partial matches work for them too
+                let price = String(lesson.price);
+                let spaces = String(lesson.spaces - this.cartCount(lesson.id));
+
+                return subject.includes(search) || location.includes(search) || price.includes(search) || spaces.includes(search);
             });
         },
         canCheckout: function() {
