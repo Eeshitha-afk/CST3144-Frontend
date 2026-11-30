@@ -8,9 +8,7 @@ body {
 }
 
 #app {
-    max-width: 1000px;
-    margin: auto;
-    padding: 20px;
+    padding: 20px 24px;
 }
 
 header {
@@ -25,6 +23,44 @@ h1, .price {
     color: #246444;
 }
 
+/* Lesson layout */
+.lesson-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.sort-panel {
+    width: 200px;
+    flex-shrink: 0;
+}
+
+.sort-panel fieldset {
+    border: none;
+    margin: 0 0 12px;
+    padding: 0;
+}
+
+.sort-panel label {
+    display: block;
+}
+
+.lesson-results {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .lesson-layout {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sort-panel {
+        width: 100%;
+    }
+}
+
 /* Lesson cards */
 .lesson-grid {
     display: flex;
@@ -32,7 +68,7 @@ h1, .price {
     gap: 16px;
 }
 
-.lesson-card, .cart-list, .checkout-panel {
+.lesson-card, .sort-panel, .cart-list, .checkout-panel {
     box-sizing: border-box;
     padding: 16px;
     background-color: white;

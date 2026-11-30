@@ -4,6 +4,8 @@ let webstore = new Vue({ // The Vue instance
         showLessons: true,
         lessons: lessons,
         searchText: '',
+        sortBy: 'price', // defaults to price
+        sortOrder: 'ascending', // defaults to acending
         cart: [], // Store one lesson ID for each space added to the cart
         order: {
             firstName: '',
@@ -43,6 +45,34 @@ let webstore = new Vue({ // The Vue instance
             }
             return count;
         },
+        getSortValue: function(lesson) {
+            // Use the spaces left after accounting for bookings in the cart
+            if (this.sortBy === 'spaces') {
+                return lesson.spaces - this.cartCount(lesson.id);
+            }
+            // Read the selected field, for example lesson['price']
+            return lesson[this.sortBy];
+        },
+        compareLessons: function(firstLesson, secondLesson) {
+            let firstValue = this.getSortValue(firstLesson);
+            let secondValue = this.getSortValue(secondLesson);
+            let comparison;
+
+            // Compare words alphabetically and numbers by their difference
+            if (this.sortBy === 'subject' || this.sortBy === 'location') {
+                comparison = firstValue.localeCompare(secondValue);
+            } else {
+                comparison = firstValue - secondValue;
+            }
+
+            // Changing the sign puts the lessons in the opposite order
+            if (this.sortOrder === 'descending') {
+                comparison = -comparison;
+            }
+            // Negative means the first lesson goes before the second, positive means after
+            // Zero means the two lessons have the same sort value
+            return comparison;
+        },
         toggleCart: function() {
             this.showLessons = !this.showLessons;
         },
@@ -64,14 +94,10 @@ let webstore = new Vue({ // The Vue instance
             return this.cart.map(id => this.lessons.find(lesson => lesson.id === id));
         },
         sortedLessons: function() {
-            // Compare lesson prices, from lowest to highest
-            function compare(a, b) {
-                if (a.price > b.price) return 1;
-                if (a.price < b.price) return -1;
-                return 0;
-            }
             // Sort a copy so the original lesson list keeps its order
-            return this.lessons.slice().sort(compare);
+            let lessonList = this.lessons.slice();
+            // Use compareLessons each time sort needs to compare two lessons
+            return lessonList.sort(this.compareLessons);
         },
         filteredLessons: function() {
             let search = this.searchText.trim().toLowerCase();

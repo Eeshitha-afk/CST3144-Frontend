@@ -28,36 +28,55 @@
                         <input class="search-input" id="lesson-search" type="search" v-model="searchText"
                             placeholder="Search by subject">
                     </p>
-                    <p v-if="filteredLessons.length === 0">No lessons found.</p>
-                    <div class="lesson-grid">
-                        <!-- Display each lesson from the list -->
-                        <div class="lesson-card" v-for="lesson in filteredLessons" v-bind:key="lesson.id">
-                            <h2>
-                                <span v-bind:class="lesson.icon" aria-hidden="true"></span>
-                                <span v-text="lesson.subject"></span>
-                            </h2>
-                            <p class="lesson-location">Location: {{ lesson.location }}</p>
-                            <p class="price">Price: AED {{ lesson.price }}</p>
-                            <p>Available Spaces: {{ lesson.spaces - cartCount(lesson.id) }}</p>
-                            <button v-on:click="addToCart(lesson)" v-if="canAddToCart(lesson)">
-                                Add to Cart
-                            </button>
-                            <button disabled="disabled" v-else>
-                                Add to Cart
-                            </button>
-                            <!-- Show a different message for each availability level -->
-                            <p v-if="lesson.spaces === cartCount(lesson.id)">All booked!</p>
-                            <p v-else-if="lesson.spaces - cartCount(lesson.id) < 5">Only {{ lesson.spaces - cartCount(lesson.id) }} left!</p>
-                            <p v-else>Book now!</p>
-                            <!-- Filled and empty stars add up to five -->
-                            <p class="rating">
-                                Rating:
-                                <!-- filled star from font awesome -->
-                                <span v-for="n in lesson.rating"> <i class="fas fa-star" aria-hidden="true"></i> </span>
-                                <!-- empty star from font awesome outline -->
-                                <span v-for="n in 5 - lesson.rating"> <i class="far fa-star" aria-hidden="true"></i> </span>
-                                ({{ lesson.rating }}/5)
-                            </p>
+                    <div class="lesson-layout">
+                        <aside class="sort-panel" aria-labelledby="sort-heading">
+                            <h3 id="sort-heading">Sort lessons</h3>
+                            <fieldset>
+                                <legend>Category</legend>
+                                <label><input type="radio" name="sort-by" value="subject" v-model="sortBy"> Subject</label>
+                                <label><input type="radio" name="sort-by" value="location" v-model="sortBy"> Location</label>
+                                <label><input type="radio" name="sort-by" value="price" v-model="sortBy"> Price</label>
+                                <label><input type="radio" name="sort-by" value="spaces" v-model="sortBy"> Available Spaces</label>
+                            </fieldset>
+                            <fieldset>
+                                <legend>Order</legend>
+                                <label><input type="radio" name="sort-order" value="ascending" v-model="sortOrder"> Ascending</label>
+                                <label><input type="radio" name="sort-order" value="descending" v-model="sortOrder"> Descending</label>
+                            </fieldset>
+                        </aside>
+                        <div class="lesson-results">
+                            <p v-if="filteredLessons.length === 0">No lessons found.</p>
+                            <div class="lesson-grid">
+                                <!-- Display each lesson from the list -->
+                                <div class="lesson-card" v-for="lesson in filteredLessons" v-bind:key="lesson.id">
+                                    <h2>
+                                        <span v-bind:class="lesson.icon" aria-hidden="true"></span>
+                                        <span v-text="lesson.subject"></span>
+                                    </h2>
+                                    <p class="lesson-location">Location: {{ lesson.location }}</p>
+                                    <p class="price">Price: AED {{ lesson.price }}</p>
+                                    <p>Available Spaces: {{ lesson.spaces - cartCount(lesson.id) }}</p>
+                                    <button v-on:click="addToCart(lesson)" v-if="canAddToCart(lesson)">
+                                        Add to Cart
+                                    </button>
+                                    <button disabled="disabled" v-else>
+                                        Add to Cart
+                                    </button>
+                                    <!-- Show a different message for each availability level -->
+                                    <p v-if="lesson.spaces === cartCount(lesson.id)">All booked!</p>
+                                    <p v-else-if="lesson.spaces - cartCount(lesson.id) < 5">Only {{ lesson.spaces - cartCount(lesson.id) }} left!</p>
+                                    <p v-else>Book now!</p>
+                                    <!-- Filled and empty stars add up to five -->
+                                    <p class="rating">
+                                        Rating:
+                                        <!-- filled star from font awesome -->
+                                        <span v-for="n in lesson.rating"> <i class="fas fa-star" aria-hidden="true"></i> </span>
+                                        <!-- empty star from font awesome outline -->
+                                        <span v-for="n in 5 - lesson.rating"> <i class="far fa-star" aria-hidden="true"></i> </span>
+                                        ({{ lesson.rating }}/5)
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
