@@ -111,7 +111,7 @@ button:disabled {
 }
 
 /* Checkout */
-.checkout-panel, .cart-item {
+.checkout-panel {
     margin-top: 16px;
 }
 

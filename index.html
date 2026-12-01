@@ -84,25 +84,28 @@
                     <section class="cart-list">
                         <h2>Shopping Cart</h2>
                         <p v-if="cartItemCount === 0">Your cart is empty.</p>
-                        <!-- Each entry represents one booked space -->
-                        <div class="cart-item" v-for="(lesson, index) in cartLessons" v-bind:key="index">
-                            <h3>
-                                <span v-bind:class="lesson.icon" aria-hidden="true"></span>
-                                <span v-text="lesson.subject"></span>
-                            </h3>
-                            <p>Location: {{ lesson.location }}</p>
-                            <p class="price">Price: AED {{ lesson.price }}</p>
-                            <p>Available Spaces: {{ lesson.spaces - cartCount(lesson.id) }}</p>
-                            <p class="rating">
-                                Rating:
-                                <!-- filled star from font awesome -->
-                                <span v-for="n in lesson.rating"> <i class="fas fa-star" aria-hidden="true"></i> </span>
-                                <!-- empty star from font awesome outline -->
-                                <span v-for="n in 5 - lesson.rating"> <i class="far fa-star" aria-hidden="true"></i> </span>
-                                ({{ lesson.rating }}/5)
-                            </p>
-                            <button class="secondary" v-on:click="removeFromCart(index)">Remove</button>
+                        <div class="lesson-grid">
+                            <!-- Show each lesson once and display its quantity -->
+                            <div class="lesson-card cart-item" v-for="lesson in cartLessons" v-bind:key="lesson.id">
+                                <h3>
+                                    <span v-bind:class="lesson.icon" aria-hidden="true"></span>
+                                    <span v-text="lesson.subject"></span>
+                                </h3>
+                                <p class="lesson-location">Location: {{ lesson.location }}</p>
+                                <p class="price">Price per space: AED {{ lesson.price }}</p>
+                                <p>Quantity added to cart: {{ cartCount(lesson.id) }}</p>
+                                <p class="rating">
+                                    Rating:
+                                    <!-- filled star from font awesome -->
+                                    <span v-for="n in lesson.rating"> <i class="fas fa-star" aria-hidden="true"></i> </span>
+                                    <!-- empty star from font awesome outline -->
+                                    <span v-for="n in 5 - lesson.rating"> <i class="far fa-star" aria-hidden="true"></i> </span>
+                                    ({{ lesson.rating }}/5)
+                                </p>
+                                <button class="secondary" v-on:click="removeFromCart(lesson.id)">Remove one</button>
+                            </div>
                         </div>
+                        <p class="price"><strong>Total Cost: AED {{ cartTotal.toFixed(2) }}</strong></p>
                     </section>
                     <section class="checkout-panel">
                         <h2>Checkout</h2>
