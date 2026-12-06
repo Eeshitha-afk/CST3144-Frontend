@@ -1,3 +1,5 @@
+const serverUrl = 'https://M01036986-after-school.onrender.com';
+
 let webstore = new Vue({ // The Vue instance
     el: '#app',
     data: {
@@ -7,6 +9,7 @@ let webstore = new Vue({ // The Vue instance
         sortBy: 'price', // defaults to price
         sortOrder: 'ascending', // defaults to acending
         cart: [], // Store one lesson ID for each space added to the cart
+        submittingOrder: false,
         order: {
             firstName: '',
             lastName: '',
@@ -29,7 +32,7 @@ let webstore = new Vue({ // The Vue instance
     },
     created: function() {
         // Load the lessons when Vue starts
-        return fetch('https://M01036986-after-school.onrender.com/lessons').then(
+        return fetch(serverUrl + '/lessons').then(
             function(response) {
                 if (!response.ok) {
                     throw new Error('Could not load lessons.');
@@ -104,10 +107,38 @@ let webstore = new Vue({ // The Vue instance
             }
         },
         submitForm: function() {
-            if (this.canCheckout) {
-                // Temporary confirmation until the backend is connected
-                alert('Order submitted!');
+            if (!this.canCheckout) {
+                return;
             }
+
+            // Send one lesson ID for each space booked, including repeated IDs
+            let order = {
+                firstName: this.order.firstName,
+                lastName: this.order.lastName,
+                phone: this.order.phone,
+                lessonIDs: this.cart.slice()
+            };
+
+            this.submittingOrder = true;
+            return fetch(serverUrl + '/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(order)
+            }).then(
+                function(response) {
+                    if (!response.ok) {
+                        throw new Error('Order request failed: HTTP ' + response.status);
+                    }
+
+                    webstore.cart = [];
+                    webstore.submittingOrder = false;
+                    alert('Order submitted!');
+                }
+            ).catch(function(error) {
+                webstore.submittingOrder = false;
+                console.error(error);
+                alert('Could not confirm the order.');
+            });
         }
     },
     computed: {
@@ -152,7 +183,7 @@ let webstore = new Vue({ // The Vue instance
             });
         },
         canCheckout: function() {
-            return this.cartItemCount > 0 &&
+            return !this.submittingOrder && this.cartItemCount > 0 &&
                 /^[A-Za-z]+$/.test(this.order.firstName) &&
                 /^[A-Za-z]+$/.test(this.order.lastName) &&
                 /^[0-9]+$/.test(this.order.phone);

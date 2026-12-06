@@ -14,7 +14,7 @@
         <div id="app">
             <header>
                 <h1>SkillSpace</h1>
-                <button v-on:click="toggleCart" v-bind:disabled="cartItemCount === 0 && showLessons">
+                <button v-on:click="toggleCart" v-bind:disabled="submittingOrder || (cartItemCount === 0 && showLessons)">
                     <span class="fas fa-cart-plus" aria-hidden="true"></span>
                     {{ showLessons ? 'Cart' : 'Back to Lessons' }} ({{ cartItemCount }})
                 </button>
@@ -102,7 +102,7 @@
                                     <span v-for="n in 5 - lesson.rating"> <i class="far fa-star" aria-hidden="true"></i> </span>
                                     ({{ lesson.rating }}/5)
                                 </p>
-                                <button class="secondary" v-on:click="removeFromCart(lesson.id)">Remove one</button>
+                                <button class="secondary" v-on:click="removeFromCart(lesson.id)" v-bind:disabled="submittingOrder">Remove one</button>
                             </div>
                         </div>
                         <p class="price"><strong>Total Cost: AED {{ cartTotal.toFixed(2) }}</strong></p>
