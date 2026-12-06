@@ -50,7 +50,7 @@
                                 <!-- Display each lesson from the list -->
                                 <div class="lesson-card" v-for="lesson in filteredLessons" v-bind:key="lesson.id">
                                     <h2>
-                                        <span v-bind:class="lesson.icon" aria-hidden="true"></span>
+                                        <span v-bind:class="lesson.icon || 'fas fa-book'" aria-hidden="true"></span>
                                         <span v-text="lesson.subject"></span>
                                     </h2>
                                     <p class="lesson-location">Location: {{ lesson.location }}</p>
@@ -176,7 +176,6 @@
                 </div>
             </main>
         </div>
-        <script src="lessons.js"></script>
         <script src="app.js"></script>
     </body>
 </html>

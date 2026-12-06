@@ -2,7 +2,7 @@ let webstore = new Vue({ // The Vue instance
     el: '#app',
     data: {
         showLessons: true,
-        lessons: lessons,
+        lessons: [],
         searchText: '',
         sortBy: 'price', // defaults to price
         sortOrder: 'ascending', // defaults to acending
@@ -26,6 +26,27 @@ let webstore = new Vue({ // The Vue instance
             CA: 'California',
             NV: 'Nevada'
         }
+    },
+    created: function() {
+        // Load the lessons when Vue starts
+        return fetch('https://M01036986-after-school.onrender.com/lessons').then(
+            function(response) {
+                if (!response.ok) {
+                    throw new Error('Could not load lessons.');
+                }
+
+                return response.json().then(
+                    function(json) {
+                        if (!Array.isArray(json)) {
+                            throw new Error('Expected a list of lessons.');
+                        }
+                        webstore.lessons = json;
+                    }
+                );
+            }
+        ).catch(function(error) {
+            console.error(error);
+        });
     },
     methods: {
         addToCart: function(lesson) {
