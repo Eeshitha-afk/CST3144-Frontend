@@ -6,6 +6,8 @@ let webstore = new Vue({ // The Vue instance
         showLessons: true,
         lessons: [],
         searchText: '',
+        searchResults: null,
+        searchRequest: 0,
         sortBy: 'price', // defaults to price
         sortOrder: 'ascending', // defaults to acending
         cart: [], // Store one lesson ID for each space added to the cart
@@ -44,6 +46,8 @@ let webstore = new Vue({ // The Vue instance
                             throw new Error('Expected a list of lessons.');
                         }
                         webstore.lessons = json;
+                        webstore.searchResults = null;
+                        return webstore.searchLessons();
                     }
                 );
             }
@@ -51,7 +55,58 @@ let webstore = new Vue({ // The Vue instance
             console.error(error);
         });
     },
+    watch: {
+        searchText: function() {
+            this.searchResults = null;
+            this.searchLessons();
+        },
+        cart: function() {
+            this.searchLessons();
+        }
+    },
     methods: {
+        searchLessons: function() {
+            let search = this.searchText.trim();
+            this.searchRequest++;
+            let request = this.searchRequest;
+
+            if (!this.showLessons || search === '') {
+                this.searchResults = null;
+                return;
+            }
+
+            // Include one lesson ID for each space in the cart
+            let url = serverUrl + '/search?q=' + encodeURIComponent(search) +
+                '&cart=' + encodeURIComponent(this.cart.join(','));
+
+            return fetch(url).then(function(response) {
+                if (!response.ok) {
+                    throw new Error('Search request failed: HTTP ' + response.status);
+                }
+                return response.json();
+            }).then(function(lessons) {
+                // Ignore older responses if the search or the cart has changed
+                if (request !== webstore.searchRequest) {
+                    return;
+                }
+                if (!Array.isArray(lessons)) {
+                    throw new Error('Expected a list of lessons.');
+                }
+
+                // Keep the full lesson list up to date for the cart
+                for (let lesson of lessons) {
+                    let index = webstore.lessons.findIndex(item => item.id === lesson.id);
+                    if (index === -1) {
+                        webstore.lessons.push(lesson);
+                    } else {
+                        webstore.lessons.splice(index, 1, lesson);
+                    }
+                }
+                webstore.searchResults = lessons;
+            }).catch(function(error) {
+                console.error(error);
+            });
+        },
         addToCart: function(lesson) {
             if (this.canAddToCart(lesson)) {
                 this.cart.push(lesson.id);
@@ -99,6 +154,7 @@ let webstore = new Vue({ // The Vue instance
         },
         toggleCart: function() {
             this.showLessons = !this.showLessons;
+            this.searchLessons();
         },
         removeFromCart: function(lessonId) {
             let index = this.cart.lastIndexOf(lessonId);
@@ -200,23 +256,12 @@ let webstore = new Vue({ // The Vue instance
             return total;
         },
         sortedLessons: function() {
-            // Sort a copy so the original lesson list keeps its order
-            let lessonList = this.lessons.slice();
-            // Use compareLessons each time sort needs to compare two lessons
-            return lessonList.sort(this.compareLessons);
-        },
-        filteredLessons: function() {
-            let search = this.searchText.trim().toLowerCase();
-            return this.sortedLessons.filter(lesson => {
-                let subject = lesson.subject.trim().toLowerCase();
-                let location = lesson.location.trim().toLowerCase();
-
-                // Turn numbers into text so partial matches work for them too
-                let price = String(lesson.price);
-                let spaces = String(lesson.spaces - this.cartCount(lesson.id));
-
-                return subject.includes(search) || location.includes(search) || price.includes(search) || spaces.includes(search);
-            });
+            let lessonList = this.lessons;
+            if (this.searchText.trim() !== '') {
+                lessonList = this.searchResults || [];
+            }
+            // Sort a copy so the lesson list from the server keeps its order
+            return lessonList.slice().sort(this.compareLessons);
         },
         canCheckout: function() {
             return !this.submittingOrder && this.cartItemCount > 0 &&

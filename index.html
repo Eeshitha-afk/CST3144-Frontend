@@ -45,10 +45,10 @@
                             </fieldset>
                         </aside>
                         <div class="lesson-results">
-                            <p v-if="filteredLessons.length === 0">No lessons found.</p>
+                            <p v-if="searchResults !== null && sortedLessons.length === 0">No lessons found.</p>
                             <div class="lesson-grid">
                                 <!-- Display each lesson from the list -->
-                                <div class="lesson-card" v-for="lesson in filteredLessons" v-bind:key="lesson.id">
+                                <div class="lesson-card" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
                                     <h2>
                                         <span v-bind:class="lesson.icon || 'fas fa-book'" aria-hidden="true"></span>
                                         <span v-text="lesson.subject"></span>
