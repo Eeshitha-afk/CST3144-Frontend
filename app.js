@@ -106,6 +106,21 @@ let webstore = new Vue({ // The Vue instance
                 this.cart.splice(index, 1);
             }
         },
+        updateLessonSpaces: function(lesson) {
+            // Work out how many spaces will be left after this order
+            let spaces = lesson.spaces - this.cartCount(lesson.id);
+
+            return fetch(serverUrl + '/lessons/' + lesson.id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ spaces: spaces })
+            }).then(function(response) {
+                if (!response.ok) {
+                    throw new Error('Could not update spaces for ' + lesson.subject + ': HTTP ' + response.status);
+                }
+                return { lesson: lesson, spaces: spaces };
+            });
+        },
         submitForm: function() {
             if (!this.canCheckout) {
                 return;
@@ -130,11 +145,32 @@ let webstore = new Vue({ // The Vue instance
                         throw new Error('Order request failed: HTTP ' + response.status);
                     }
 
-                    webstore.cart = [];
-                    webstore.submittingOrder = false;
+                    // Send one update per lesson, even if several spaces were booked
+                    let updates = [];
+                    for (let lesson of webstore.cartLessons) {
+                        updates.push(webstore.updateLessonSpaces(lesson));
+                    }
+                    return Promise.allSettled(updates);
+                }
+            ).then(function(results) {
+                let updateFailed = false;
+                for (let result of results) {
+                    if (result.status === 'fulfilled') {
+                        result.value.lesson.spaces = result.value.spaces;
+                    } else {
+                        updateFailed = true;
+                        console.error(result.reason);
+                    }
+                }
+
+                webstore.cart = [];
+                webstore.submittingOrder = false;
+                if (updateFailed) {
+                    alert('Order submitted, but lesson spaces could not be updated.');
+                } else {
                     alert('Order submitted!');
                 }
-            ).catch(function(error) {
+            }).catch(function(error) {
                 webstore.submittingOrder = false;
                 console.error(error);
                 alert('Could not confirm the order.');
