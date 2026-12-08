@@ -115,7 +115,7 @@ button:disabled {
     margin-top: 16px;
 }
 
-.checkout-input, .search-input {
+.checkout-input, .search-input, .teacher-select {
     box-sizing: border-box;
     display: block;
     width: 100%;

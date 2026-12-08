@@ -5,6 +5,8 @@ let webstore = new Vue({ // The Vue instance
     data: {
         showLessons: true,
         lessons: [],
+        teachers: [],
+        selectedTeacherId: '',
         searchText: '',
         searchResults: null,
         searchRequest: 0,
@@ -33,6 +35,20 @@ let webstore = new Vue({ // The Vue instance
         }
     },
     created: function() {
+        fetch(serverUrl + '/teachers').then(function(response) {
+            if (!response.ok) {
+                throw new Error('Could not load teachers.');
+            }
+            return response.json();
+        }).then(function(teachers) {
+            if (!Array.isArray(teachers)) {
+                throw new Error('Expected a list of teachers.');
+            }
+            webstore.teachers = teachers;
+        }).catch(function(error) {
+            console.error(error);
+        });
+
         // Load the lessons when Vue starts
         return fetch(serverUrl + '/lessons').then(
             function(response) {
@@ -259,6 +275,11 @@ let webstore = new Vue({ // The Vue instance
             let lessonList = this.lessons;
             if (this.searchText.trim() !== '') {
                 lessonList = this.searchResults || [];
+            }
+            // Keep the lessons assigned to the selected teacher
+            let teacher = this.teachers.find(teacher => teacher.id === this.selectedTeacherId);
+            if (teacher) {
+                lessonList = lessonList.filter(lesson => teacher.lessonIDs.includes(lesson.id));
             }
             // Sort a copy so the lesson list from the server keeps its order
             return lessonList.slice().sort(this.compareLessons);

@@ -28,6 +28,15 @@
                         <input class="search-input" id="lesson-search" type="search" v-model="searchText"
                             placeholder="Subject, location, price or spaces">
                     </p>
+                    <p v-if="teachers.length > 0">
+                        <label for="lesson-teacher">Teacher:</label>
+                        <select class="teacher-select" id="lesson-teacher" v-model="selectedTeacherId">
+                            <option value="">All teachers</option>
+                            <option v-for="teacher in teachers" v-bind:key="teacher.id" v-bind:value="teacher.id">
+                                {{ teacher.firstName }} {{ teacher.lastName }}
+                            </option>
+                        </select>
+                    </p>
                     <div class="lesson-layout">
                         <aside class="sort-panel" aria-labelledby="sort-heading">
                             <h3 id="sort-heading">Sort lessons</h3>
