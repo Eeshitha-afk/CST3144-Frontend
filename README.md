@@ -1,11 +1,12 @@
-# CST3144 - Frontend Coursework
+# CST3144 Full Stack Development Coursework
 
-**Module:** CST3144 - Full Stack Development
+**MISIS number** M01036986
 
-**MISIS Number:** M01036986
+SkillSpace is a Vue.js app for browsing and booking after-school lessons. It uses an Express API backed by MongoDB Atlas.
 
-This repository contains the frontend for the full-stack coursework: a Vue.js web application for browsing and booking lessons.
+## LINKS
 
-Planned features include displaying lessons, sorting and searching, a shopping cart, and checkout with name and phone validation. The frontend will use the Fetch API to communicate with a Node.js/Express backend connected to MongoDB Atlas.
-
-The project is in its initial stage. This README will be updated with setup instructions and deployment details as development progresses.
+- Frontend GitHub repository `https://github.com/Eeshitha-afk/CST3144-Frontend`
+- Live frontend on GitHub Pages `https://eeshitha-afk.github.io/CST3144-Frontend/`
+- Backend GitHub repository `https://github.com/Eeshitha-afk/CST3144-Backend`
+- Render API route for all lessons `https://m01036986-after-school.onrender.com/lessons`
